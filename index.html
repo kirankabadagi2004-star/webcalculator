@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8-Feature Advanced Python Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #1e1e24;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .calculator-container {
+            background-color: #2a2a35;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            width: 360px;
+        }
+
+        h2 {
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            color: #a0a0b0;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background-color: #3b3b4f;
+            border: 1px solid #4d4d66;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: #00adb5;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: #00adb5;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #007a80;
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #1e1e24;
+            border-radius: 6px;
+            border-left: 4px solid #00adb5;
+            text-align: center;
+        }
+
+        .result-label {
+            color: #a0a0b0;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-value {
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 5px;
+            word-wrap: break-word;
+        }
+        
+        .hint {
+            font-size: 11px;
+            color: #88889b;
+            margin-top: 4px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-container">
+    <h2>Advanced Calculator</h2>
+    <form method="POST" id="calcForm">
+        
+        <div class="input-group">
+            <label for="operation">Select Operation</label>
+            <select name="operation" id="operation" onchange="toggleInputs()">
+                <option value="add" {% if operation == 'add' %}selected{% endif %}>1. Add (+)</option>
+                <option value="subtract" {% if operation == 'subtract' %}selected{% endif %}>2. Subtract (-)</option>
+                <option value="multiply" {% if operation == 'multiply' %}selected{% endif %}>3. Multiply (×)</option>
+                <option value="divide" {% if operation == 'divide' %}selected{% endif %}>4. Divide (÷)</option>
+                <option value="power" {% if operation == 'power' %}selected{% endif %}>5. Power (xʸ)</option>
+                <option value="percentage" {% if operation == 'percentage' %}selected{% endif %}>6. Percentage (x% of y)</option>
+                <option value="sqrt" {% if operation == 'sqrt' %}selected{% endif %}>7. Square Root (√x)</option>
+                <option value="sum_list" {% if operation == 'sum_list' %}selected{% endif %}>8. Sum of List (∑)</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label id="labelNum1" for="num1">First Number (x)</label>
+            <input type="text" name="num1" id="num1" value="{{ num1 }}" required>
+            <div id="listHint" class="hint">Enter values separated by commas (e.g., 2, 4, 6.5)</div>
+        </div>
+
+        <div class="input-group" id="secondNumGroup">
+            <label id="labelNum2" for="num2">Second Number (y)</label>
+            <input type="number" step="any" name="num2" id="num2" value="{{ num2 }}">
+        </div>
+
+        <button type="submit">Calculate</button>
+    </form>
+
+    {% if result != "" %}
+    <div class="result-box">
+        <div class="result-label">Result</div>
+        <div class="result-value">{{ result }}</div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function toggleInputs() {
+        const operation = document.getElementById('operation').value;
+        const secondNumGroup = document.getElementById('secondNumGroup');
+        const num2Input = document.getElementById('num2');
+        const labelNum1 = document.getElementById('labelNum1');
+        const labelNum2 = document.getElementById('labelNum2');
+        const num1Input = document.getElementById('num1');
+        const listHint = document.getElementById('listHint');
+
+        // Reset behaviors to default
+        secondNumGroup.style.display = 'block';
+        num2Input.setAttribute('required', 'required');
+        labelNum1.innerText = "First Number (x)";
+        labelNum2.innerText = "Second Number (y)";
+        listHint.style.display = 'none';
+
+        if (operation === 'sum_list') {
+            secondNumGroup.style.display = 'none';
+            num2Input.removeAttribute('required');
+            labelNum1.innerText = "Enter Numbers List";
+            num1Input.placeholder = "e.g. 10, 20, 30";
+            listHint.style.display = 'block';
+        } else if (operation === 'sqrt') {
+            secondNumGroup.style.display = 'none';
+            num2Input.removeAttribute('required');
+            labelNum1.innerText = "Enter Number (x)";
+            num1Input.placeholder = "";
+        } else if (operation === 'power') {
+            labelNum1.innerText = "Base Value (x)";
+            labelNum2.innerText = "Exponent / Power (y)";
+            num1Input.placeholder = "";
+        } else if (operation === 'percentage') {
+            labelNum1.innerText = "Percentage Rate (x %)";
+            labelNum2.innerText = "Of Total Amount (y)";
+            num1Input.placeholder = "";
+        }
+    }
+
+    // Run when the window loads to check selected states
+    window.onload = toggleInputs;
+</script>
+
+</body>
+</html>
